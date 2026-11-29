@@ -11,7 +11,9 @@
 - `AutoService.Domain` — доменные модели и интерфейсы репозиториев.
 - `AutoService.Contracts` — DTO (Data Transfer Objects) и интерфейсы сервисов.
 - `AutoService.Application` — бизнес-логика (сервисы, маппинг, аналитика).
-- `AutoService.Infrastructure` — реализация репозиториев на Entity Framework Core, `AutoServiceDbContext`, конфигурации сущностей и миграции.
+- `AutoService.Infrastructure` — реализация репозиториев в памяти.
+- `AutoService.Infrastructure.PostgreSQL` — реализация репозиториев на Entity Framework Core, `AutoServiceDbContext`, конфигурации сущностей и миграции.
+- `AutoService.ServiceDefaults` — стандартные настройки сервисов .NET Aspire (OpenTelemetry, health checks).
 - `AutoService.Api` — контроллеры, настройка DI и JWT-авторизации.
 - `AutoService.AppHost` — проект оркестратора .NET Aspire для запуска API и базы данных.
 
@@ -22,6 +24,7 @@
 - Удаление связанных сущностей ограничено (`DeleteBehavior.Restrict`).
 - Специализация механика сохраняется строкой.
 - Вычисляемое свойство `TotalCost` в базе не сохраняется (настроено через `Ignore`).
+- Имена таблиц и столбцов в PostgreSQL задаются в `snake_case`.
 
 Созданы миграции:
 1. `InitialCreate` — создает таблицы и заполняет их начальными данными из `DataSeed`.
