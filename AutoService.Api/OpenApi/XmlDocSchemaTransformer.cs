@@ -18,7 +18,7 @@ public static class XmlDocSchemaTransformer
     /// </summary>
     public static Task Transform(OpenApiSchema schema, OpenApiSchemaTransformerContext context, CancellationToken cancellationToken)
     {
-        var doc = XmlDoc.Value;
+        var doc = _xmlDoc.Value;
         var type = context.JsonTypeInfo?.Type;
         if (doc?.Root is null || type is null)
             return Task.CompletedTask;
