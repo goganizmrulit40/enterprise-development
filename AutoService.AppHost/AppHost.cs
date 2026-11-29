@@ -6,10 +6,6 @@ var database = postgres.AddDatabase("autoservice-db");
 builder.AddProject<Projects.AutoService_Api>("autoservice-api")
     .WithReference(database)
     .WaitFor(database)
-    .WithUrlForEndpoint("http", url =>
-    {
-        url.DisplayText = "Swagger UI";
-        url.Url += "/swagger";
-    });
+    .WithUrlForEndpoint("http", url => url.DisplayText = "Swagger UI");
 
 builder.Build().Run();
