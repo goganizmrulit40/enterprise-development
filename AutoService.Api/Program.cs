@@ -1,5 +1,6 @@
 using System.Text;
 using AutoService.Api.Middlewares;
+using AutoService.Api.OpenApi;
 using AutoService.Api.Services;
 using AutoService.Application.Services;
 using AutoService.Contracts.Interfaces;
@@ -48,6 +49,8 @@ builder.Services.AddOpenApi(options =>
         });
         return Task.CompletedTask;
     });
+
+    options.AddSchemaTransformer(XmlDocSchemaTransformer.Transform);
 });
 
 var jwtKey = builder.Configuration["Jwt:Key"]
