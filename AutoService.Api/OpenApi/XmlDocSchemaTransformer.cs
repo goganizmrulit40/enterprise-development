@@ -25,6 +25,9 @@ public static class XmlDocSchemaTransformer
 
         schema.Description ??= GetSummary(doc, $"T:{type.FullName}");
 
+        if (schema.Properties is null)
+            return Task.CompletedTask;
+
         foreach (var (jsonName, propertySchema) in schema.Properties)
         {
             var property = type.GetProperty(jsonName,
