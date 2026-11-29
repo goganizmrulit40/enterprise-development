@@ -1,3 +1,4 @@
+using System.Text;
 using AutoService.Domain.Data;
 using AutoService.Domain.Models;
 using AutoService.Infrastructure.PostgreSQL.Persistence.Configurations;
@@ -44,7 +45,30 @@ public class AutoServiceDbContext(DbContextOptions<AutoServiceDbContext> options
     {
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(AutoServiceDbContext).Assembly);
 
+        foreach (var entity in modelBuilder.Model.GetEntityTypes())
+            foreach (var property in entity.GetProperties())
+                property.SetColumnName(ToSnakeCase(property.GetColumnName()));
+
         Seed(modelBuilder);
+    }
+
+    /// <summary>
+    /// Перевести имя в snake_case для именования столбцов в PostgreSQL.
+    /// </summary>
+    private static string ToSnakeCase(string name)
+    {
+        var builder = new StringBuilder(name.Length + 8);
+        for (var i = 0; i < name.Length; i++)
+        {
+            var symbol = name[i];
+            if (char.IsUpper(symbol) && i > 0 &&
+                (char.IsLower(name[i - 1]) || (i + 1 < name.Length && char.IsLower(name[i + 1]))))
+            {
+                builder.Append('_');
+            }
+            builder.Append(char.ToLowerInvariant(symbol));
+        }
+        return builder.ToString();
     }
 
     /// <summary>
