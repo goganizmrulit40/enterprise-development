@@ -11,7 +11,7 @@ namespace AutoService.Api.OpenApi;
 /// </summary>
 public static class XmlDocSchemaTransformer
 {
-    private static readonly Lazy<XDocument?> XmlDoc = new(LoadContractsXmlDoc);
+    private static readonly Lazy<XDocument?> _xmlDoc = new(LoadContractsXmlDoc);
 
     /// <summary>
     /// Заполнить описание схемы и её свойств summary из XML-документации.
