@@ -20,7 +20,7 @@ public class AnalyticsService(
     public async Task<IEnumerable<MechanicReportDto>> GetMechanicsByWorkAsync(string workName)
     {
         var works = await workRepo.GetAllAsync();
-        var work = works.FirstOrDefault(w => w.Name == workName) ?? throw new Exception("Работа не найдена");
+        var work = works.FirstOrDefault(w => w.Name == workName) ?? throw new KeyNotFoundException("Работа не найдена");
 
         var mechanics = await mechanicRepo.GetAllAsync();
         return mechanics
@@ -41,7 +41,7 @@ public class AnalyticsService(
     {
         var mechanics = await mechanicRepo.GetAllAsync();
         var mechanic = mechanics.FirstOrDefault(m => m.Id == mechanicId)
-            ?? throw new Exception("Механик не найден");
+            ?? throw new KeyNotFoundException("Механик не найден");
 
         var orders = await orderRepo.GetAllAsync();
         var clientIds = orders
@@ -91,7 +91,7 @@ public class AnalyticsService(
     {
         var orders = await orderRepo.GetAllAsync();
         var order = orders.FirstOrDefault(o => o.Id == orderId)
-            ?? throw new Exception("Заказ не найден");
+            ?? throw new KeyNotFoundException("Заказ не найден");
 
         return order.Works.Sum(w => w.Price);
     }
