@@ -7,5 +7,6 @@
   <Project Path="AutoService.Infrastructure/AutoService.Infrastructure.csproj" />
   <Project Path="AutoService.Infrastructure.PostgreSQL/AutoService.Infrastructure.PostgreSQL.csproj" />
   <Project Path="AutoService.IntegrationTests/AutoService.IntegrationTests.csproj" />
+  <Project Path="AutoService.ServiceDefaults/AutoService.ServiceDefaults.csproj" />
   <Project Path="AutoService.Tests/AutoService.Tests.csproj" />
 </Solution>

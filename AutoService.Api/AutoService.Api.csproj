@@ -21,6 +21,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\AutoService.ServiceDefaults\AutoService.ServiceDefaults.csproj" />
     <ProjectReference Include="..\AutoService.Domain\AutoService.Domain.csproj" />
     <ProjectReference Include="..\AutoService.Application\AutoService.Application.csproj" />
     <ProjectReference Include="..\AutoService.Contracts\AutoService.Contracts.csproj" />
