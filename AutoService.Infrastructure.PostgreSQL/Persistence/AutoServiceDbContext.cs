@@ -1,9 +1,9 @@
 using AutoService.Domain.Data;
 using AutoService.Domain.Models;
-using AutoService.Infrastructure.Persistence.Configurations;
+using AutoService.Infrastructure.PostgreSQL.Persistence.Configurations;
 using Microsoft.EntityFrameworkCore;
 
-namespace AutoService.Infrastructure.Persistence;
+namespace AutoService.Infrastructure.PostgreSQL.Persistence;
 
 /// <summary>
 /// Контекст базы данных автосервиса

@@ -3,7 +3,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
 
-namespace AutoService.Infrastructure.Migrations
+namespace AutoService.Infrastructure.PostgreSQL.Migrations
 {
     /// <inheritdoc />
     public partial class AddUserAuthentication : Migration

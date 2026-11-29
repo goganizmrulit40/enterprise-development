@@ -24,7 +24,7 @@
     <ProjectReference Include="..\AutoService.Domain\AutoService.Domain.csproj" />
     <ProjectReference Include="..\AutoService.Application\AutoService.Application.csproj" />
     <ProjectReference Include="..\AutoService.Contracts\AutoService.Contracts.csproj" />
-    <ProjectReference Include="..\AutoService.Infrastructure\AutoService.Infrastructure.csproj" />
+    <ProjectReference Include="..\AutoService.Infrastructure.PostgreSQL\AutoService.Infrastructure.PostgreSQL.csproj" />
   </ItemGroup>
 
 </Project>

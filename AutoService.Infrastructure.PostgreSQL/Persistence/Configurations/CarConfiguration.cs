@@ -2,7 +2,7 @@ using AutoService.Domain.Models;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
-namespace AutoService.Infrastructure.Persistence.Configurations;
+namespace AutoService.Infrastructure.PostgreSQL.Persistence.Configurations;
 
 /// <summary>
 /// Конфигурация таблицы автомобилей

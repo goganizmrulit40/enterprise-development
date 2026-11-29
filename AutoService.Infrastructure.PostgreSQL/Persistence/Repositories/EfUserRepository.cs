@@ -2,7 +2,7 @@ using AutoService.Domain.Interfaces;
 using AutoService.Domain.Models;
 using Microsoft.EntityFrameworkCore;
 
-namespace AutoService.Infrastructure.Persistence.Repositories;
+namespace AutoService.Infrastructure.PostgreSQL.Persistence.Repositories;
 
 /// <summary>
 /// Реализация репозитория пользователей на Entity Framework Core
