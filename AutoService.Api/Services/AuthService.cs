@@ -17,6 +17,13 @@ public class AuthService(IUserRepository userRepository, IConfiguration configur
 {
     private static readonly PasswordHasher<User> _passwordHasher = new();
 
+    private readonly string _jwtKey = configuration["Jwt:Key"]
+        ?? throw new InvalidOperationException("Не настроен параметр Jwt:Key");
+    private readonly string _jwtIssuer = configuration["Jwt:Issuer"]
+        ?? throw new InvalidOperationException("Не настроен параметр Jwt:Issuer");
+    private readonly string _jwtAudience = configuration["Jwt:Audience"]
+        ?? throw new InvalidOperationException("Не настроен параметр Jwt:Audience");
+
     /// <summary>
     /// Проверить учетные данные пользователя и создать JWT
     /// </summary>
@@ -34,11 +41,11 @@ public class AuthService(IUserRepository userRepository, IConfiguration configur
             new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
             new Claim(ClaimTypes.Name, user.Username)
         };
-        var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(GetRequiredSetting("Key")));
+        var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_jwtKey));
         var credentials = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
         var token = new JwtSecurityToken(
-            issuer: GetRequiredSetting("Issuer"),
-            audience: GetRequiredSetting("Audience"),
+            issuer: _jwtIssuer,
+            audience: _jwtAudience,
             claims: claims,
             expires: expiresAt,
             signingCredentials: credentials);
@@ -49,7 +56,4 @@ public class AuthService(IUserRepository userRepository, IConfiguration configur
             ExpiresAt = expiresAt
         };
     }
-
-    private string GetRequiredSetting(string name) =>
-        configuration[$"Jwt:{name}"] ?? throw new InvalidOperationException($"Не настроен параметр Jwt:{name}");
 }
