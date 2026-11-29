@@ -9,6 +9,9 @@ namespace AutoService.Api.Middlewares;
 /// </summary>
 public class ExceptionHandlingMiddleware(RequestDelegate next, ILogger<ExceptionHandlingMiddleware> logger)
 {
+    /// <summary>
+    /// Обработать запрос, перехватывая и логируя исключения нижележащего пайплайна.
+    /// </summary>
     public async Task InvokeAsync(HttpContext context)
     {
         try
