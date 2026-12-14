@@ -1,0 +1,85 @@
+syntax = "proto3";
+
+option csharp_namespace = "AutoService.Contracts.Grpc.Generator";
+
+package autoservice.generator;
+
+// Вид генерируемой сущности.
+enum EntityKind {
+  ENTITY_KIND_UNSPECIFIED = 0;
+  ENTITY_KIND_CLIENT = 1;
+  ENTITY_KIND_CAR = 2;
+  ENTITY_KIND_MECHANIC = 3;
+  ENTITY_KIND_WORK_TYPE = 4;
+}
+
+// Запрос на генерацию контрактов.
+message GenerateRequest {
+  // Вид генерируемых сущностей.
+  EntityKind kind = 1;
+  // Количество сущностей в потоке.
+  int32 count = 2;
+}
+
+// Клиент автосервиса.
+message ClientMessage {
+  // ФИО клиента.
+  string full_name = 1;
+  // Контактный телефон.
+  string phone = 2;
+}
+
+// Автомобиль.
+message CarMessage {
+  // Государственный номер.
+  string license_plate = 1;
+  // Марка.
+  string brand = 2;
+  // Модель.
+  string model = 3;
+  // Год выпуска.
+  int32 year = 4;
+}
+
+// Механик автосервиса.
+message MechanicMessage {
+  // ФИО механика.
+  string full_name = 1;
+  // Номер паспорта.
+  string passport = 2;
+  // Специализация (название перечисления Specialization).
+  string specialization = 3;
+  // Стаж работы, лет.
+  int32 experience = 4;
+}
+
+// Вид работ автосервиса.
+message WorkTypeMessage {
+  // Название работы.
+  string name = 1;
+  // Категория (название перечисления Specialization).
+  string category = 2;
+  // Стоимость.
+  double price = 3;
+  // Продолжительность в секундах.
+  int64 duration_seconds = 4;
+}
+
+// Очередной сгенерированный контракт в потоке.
+message GeneratedEntity {
+  // Порядковый номер в потоке, начиная с 1.
+  int32 sequence = 1;
+  // Сгенерированная сущность.
+  oneof entity {
+    ClientMessage client = 2;
+    CarMessage car = 3;
+    MechanicMessage mechanic = 4;
+    WorkTypeMessage work_type = 5;
+  }
+}
+
+// Сервис генерации контрактов автосервиса.
+service GeneratorService {
+  // Сгенерировать контракты и передать их клиенту потоком.
+  rpc Generate(GenerateRequest) returns (stream GeneratedEntity);
+}
