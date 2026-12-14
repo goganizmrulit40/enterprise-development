@@ -1,6 +1,7 @@
 using System.Text;
 using AutoService.Api.Middlewares;
 using AutoService.Api.OpenApi;
+using AutoService.Api.Options;
 using AutoService.Api.Services;
 using AutoService.Application.Services;
 using AutoService.Contracts.Interfaces;
@@ -55,6 +56,17 @@ builder.Services.AddOpenApi(options =>
 
 var jwtKey = builder.Configuration["Jwt:Key"]
     ?? throw new InvalidOperationException("Не настроен параметр Jwt:Key");
+
+builder.Services.AddOptions<JwtOptions>()
+    .BindConfiguration(JwtOptions.SectionName)
+    .Validate(options => !string.IsNullOrWhiteSpace(options.Key),
+        "Не настроен параметр Jwt:Key")
+    .Validate(options => !string.IsNullOrWhiteSpace(options.Issuer),
+        "Не настроен параметр Jwt:Issuer")
+    .Validate(options => !string.IsNullOrWhiteSpace(options.Audience),
+        "Не настроен параметр Jwt:Audience")
+    .ValidateOnStart();
+
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
     {

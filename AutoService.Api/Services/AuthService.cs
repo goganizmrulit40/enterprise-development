@@ -1,11 +1,13 @@
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
+using AutoService.Api.Options;
 using AutoService.Contracts.Dtos;
 using AutoService.Contracts.Interfaces;
 using AutoService.Domain.Interfaces;
 using AutoService.Domain.Models;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 
 namespace AutoService.Api.Services;
@@ -13,16 +15,11 @@ namespace AutoService.Api.Services;
 /// <summary>
 /// Сервис проверки учетных данных и создания JWT
 /// </summary>
-public class AuthService(IUserRepository userRepository, IConfiguration configuration) : IAuthService
+public class AuthService(IUserRepository userRepository, IOptions<JwtOptions> jwtOptions) : IAuthService
 {
     private static readonly PasswordHasher<User> _passwordHasher = new();
 
-    private readonly string _jwtKey = configuration["Jwt:Key"]
-        ?? throw new InvalidOperationException("Не настроен параметр Jwt:Key");
-    private readonly string _jwtIssuer = configuration["Jwt:Issuer"]
-        ?? throw new InvalidOperationException("Не настроен параметр Jwt:Issuer");
-    private readonly string _jwtAudience = configuration["Jwt:Audience"]
-        ?? throw new InvalidOperationException("Не настроен параметр Jwt:Audience");
+    private readonly JwtOptions _jwt = jwtOptions.Value;
 
     /// <summary>
     /// Проверить учетные данные пользователя и создать JWT
@@ -41,11 +38,11 @@ public class AuthService(IUserRepository userRepository, IConfiguration configur
             new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
             new Claim(ClaimTypes.Name, user.Username)
         };
-        var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_jwtKey));
+        var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_jwt.Key));
         var credentials = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
         var token = new JwtSecurityToken(
-            issuer: _jwtIssuer,
-            audience: _jwtAudience,
+            issuer: _jwt.Issuer,
+            audience: _jwt.Audience,
             claims: claims,
             expires: expiresAt,
             signingCredentials: credentials);
