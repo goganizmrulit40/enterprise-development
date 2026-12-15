@@ -17,6 +17,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <PackageReference Include="Grpc.Net.Client" Version="2.85.0" />
     <PackageReference Include="Aspire.Hosting.Testing" Version="13.6.5" />
     <PackageReference Include="xunit.v3" Version="4.0.1" />
     <PackageReference Include="xunit.v3.mtp-v2" Version="4.0.1" />
@@ -24,6 +25,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\AutoService.Contracts\AutoService.Contracts.csproj" />
+    <ProjectReference Include="..\AutoService.Contracts.Grpc\AutoService.Contracts.Grpc.csproj" />
     <ProjectReference Include="..\AutoService.AppHost\AutoService.AppHost.csproj" />
   </ItemGroup>
 
