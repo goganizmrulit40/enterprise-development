@@ -1,6 +1,7 @@
 using AutoService.Contracts.Dtos;
 using AutoService.Contracts.Grpc.Generator;
 using AutoService.Generator.Faking;
+using Google.Protobuf.WellKnownTypes;
 using Grpc.Core;
 
 namespace AutoService.Generator.Services;
@@ -10,7 +11,7 @@ namespace AutoService.Generator.Services;
 /// </summary>
 public class GeneratorGrpcService(ILogger<GeneratorGrpcService> logger) : GeneratorService.GeneratorServiceBase
 {
-    private static readonly TimeSpan ItemDelay = TimeSpan.FromMilliseconds(300);
+    private static readonly TimeSpan _itemDelay = TimeSpan.FromMilliseconds(100);
 
     /// <summary>
     /// Сгенерировать контракты и передать их клиенту потоком.
@@ -29,7 +30,7 @@ public class GeneratorGrpcService(ILogger<GeneratorGrpcService> logger) : Genera
         {
             var entity = CreateEntity(request.Kind, sequence);
             await responseStream.WriteAsync(entity, context.CancellationToken);
-            await Task.Delay(ItemDelay, context.CancellationToken);
+            await Task.Delay(_itemDelay, context.CancellationToken);
         }
     }
 
@@ -39,6 +40,7 @@ public class GeneratorGrpcService(ILogger<GeneratorGrpcService> logger) : Genera
         EntityKind.Car => Map(ContractsFaker.Car(), sequence),
         EntityKind.Mechanic => Map(ContractsFaker.Mechanic(), sequence),
         EntityKind.WorkType => Map(ContractsFaker.WorkType(), sequence),
+        EntityKind.Order => Map(ContractsFaker.Order(), sequence),
         _ => throw new RpcException(new Status(StatusCode.InvalidArgument, $"Неизвестный вид сущности: {kind}"))
     };
 
@@ -81,6 +83,19 @@ public class GeneratorGrpcService(ILogger<GeneratorGrpcService> logger) : Genera
             Category = workType.Category,
             Price = (double)workType.Price,
             DurationSeconds = (long)workType.Duration.TotalSeconds
+        }
+    };
+
+    private static GeneratedEntity Map(OrderDto order, int sequence) => new()
+    {
+        Sequence = sequence,
+        Order = new OrderMessage
+        {
+            AcceptedAt = Timestamp.FromDateTime(order.AcceptedAt.ToUniversalTime()),
+            IssuedAt = order.IssuedAt is { } issuedAt
+                ? Timestamp.FromDateTime(issuedAt.ToUniversalTime())
+                : null,
+            WorkCount = 2
         }
     };
 }

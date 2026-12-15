@@ -27,6 +27,8 @@ public static class ContractsFaker
         "Ремонт электропроводки", "Замена сцепления", "Регулировка света фар", "Замена АКБ"
     ];
 
+    private static int _workNameIndex = -1;
+
     private static readonly Faker<ClientDto> Clients = new Faker<ClientDto>("ru")
         .RuleFor(c => c.Id, _ => Guid.NewGuid())
         .RuleFor(c => c.FullName, f => f.Name.FullName())
@@ -49,10 +51,15 @@ public static class ContractsFaker
 
     private static readonly Faker<WorkTypeDto> WorkTypes = new Faker<WorkTypeDto>("ru")
         .RuleFor(w => w.Id, _ => Guid.NewGuid())
-        .RuleFor(w => w.Name, f => f.PickRandom(WorkNames))
+        .RuleFor(w => w.Name, _ => NextWorkName())
         .RuleFor(w => w.Category, f => f.PickRandom(Specializations))
         .RuleFor(w => w.Price, f => f.Random.Int(500, 20000))
         .RuleFor(w => w.Duration, f => TimeSpan.FromMinutes(f.Random.Int(15, 240)));
+
+    private static readonly Faker<OrderDto> Orders = new Faker<OrderDto>("ru")
+        .RuleFor(o => o.Id, _ => Guid.NewGuid())
+        .RuleFor(o => o.AcceptedAt, f => f.Date.Recent(30))
+        .RuleFor(o => o.IssuedAt, (_, o) => o.AcceptedAt.AddHours(2));
 
     /// <summary>
     /// Сгенерировать контракт клиента.
@@ -73,6 +80,17 @@ public static class ContractsFaker
     /// Сгенерировать контракт вида работ.
     /// </summary>
     public static WorkTypeDto WorkType() => WorkTypes.Generate();
+
+    /// <summary>
+    /// Сгенерировать контракт заказа.
+    /// </summary>
+    public static OrderDto Order() => Orders.Generate();
+
+    private static string NextWorkName()
+    {
+        var index = (int)((uint)Interlocked.Increment(ref _workNameIndex) % WorkNames.Length);
+        return WorkNames[index];
+    }
 
     private static string Plate(Faker f)
     {
