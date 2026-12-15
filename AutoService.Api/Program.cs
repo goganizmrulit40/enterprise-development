@@ -98,7 +98,8 @@ builder.Services.AddScoped<IAnalyticsService, AnalyticsService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 
 builder.Services.AddGrpcClient<AutoService.Contracts.Grpc.Generator.GeneratorService.GeneratorServiceClient>(options =>
-    options.Address = new Uri("http://generator"));
+    options.Address = new Uri("https://generator"))
+    .AddResilienceHandler("standard", _ => { });
 builder.Services.AddHostedService<GeneratedDataImportService>();
 
 var app = builder.Build();

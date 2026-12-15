@@ -19,7 +19,7 @@ public class GeneratorTests(AspireAppFixture fixture)
     {
         using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(60));
 
-        var httpClient = fixture.App.CreateHttpClient("generator");
+        var httpClient = fixture.App.CreateHttpClient("generator", "https");
         using var channel = GrpcChannel.ForAddress(
             httpClient.BaseAddress!,
             new GrpcChannelOptions { HttpClient = httpClient });
