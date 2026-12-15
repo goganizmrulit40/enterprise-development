@@ -1,8 +1,8 @@
-# Лабораторная работа №3 - ORM (Entity Framework Core + PostgreSQL)
+# Лабораторная работа №4 - Инфраструктура (сервис генерации данных + gRPC)
 
 ## Цель работы
 
-Перевести хранение данных серверного приложения с коллекций в памяти на базу данных PostgreSQL с помощью Entity Framework Core. Создать миграции для таблиц и их первоначального заполнения, а также настроить оркестрацию запуска API и базы данных через .NET Aspire.
+Реализовать отдельный сервис генерации данных, который фейковыми данными наполняет контракты (`AutoService.Contracts`) и передает их серверу приложения автосервиса по **gRPC в потоковом виде**. Сервер сохраняет полученные контракты в базе данных PostgreSQL. Запуск сервиса и сервера организован через оркестратор **.NET Aspire**.
 
 ## Архитектура проекта
 
@@ -10,12 +10,27 @@
 
 - `AutoService.Domain` — доменные модели и интерфейсы репозиториев.
 - `AutoService.Contracts` — DTO (Data Transfer Objects) и интерфейсы сервисов.
+- `AutoService.Contracts.Grpc` — proto-контракт gRPC-сервиса генерации (`Protos/generator.proto`).
 - `AutoService.Application` — бизнес-логика (сервисы, маппинг, аналитика).
 - `AutoService.Infrastructure` — реализация репозиториев в памяти.
 - `AutoService.Infrastructure.PostgreSQL` — реализация репозиториев на Entity Framework Core, `AutoServiceDbContext`, конфигурации сущностей и миграции.
 - `AutoService.ServiceDefaults` — стандартные настройки сервисов .NET Aspire (OpenTelemetry, health checks).
-- `AutoService.Api` — контроллеры, настройка DI и JWT-авторизации.
-- `AutoService.AppHost` — проект оркестратора .NET Aspire для запуска API и базы данных.
+- `AutoService.Generator` — **отдельное приложение** генерации контрактов. Ссылается только на библиотеки контрактов (`AutoService.Contracts`, `AutoService.Contracts.Grpc`), без референсов к серверным проектам.
+- `AutoService.Api` — контроллеры, настройка DI, JWT-авторизации и фонового импорта сгенерированных данных.
+- `AutoService.AppHost` — проект оркестратора .NET Aspire: запускает базу данных, генератор и API.
+
+## Сервис генерации данных
+
+Сервис `AutoService.Generator`:
+- генерирует контракты (клиенты, автомобили, механики, виды работ) библиотекой **Bogus**;
+- отдает их наружу через gRPC-метод `Generate` (**server-streaming**: клиент запрашивает вид и количество сущностей, сервис отдает их потоком по одной, с небольшой задержкой, что видно в трасах Aspire);
+- запускается оркестратором как ресурс `generator`.
+
+Сервер (`AutoService.Api`):
+- фоновый сервис `GeneratedDataImportService` после старта подключается к генератору (адрес `http://generator` разрешается service discovery Aspire) и вычитывает поток;
+- каждую сущность сохраняет через сервисный слой (`ClientService`, `MechanicService`, `WorkTypeService`, `CarService`), т.е. тем же путем, что и обычные HTTP-запросы;
+- для сгенерированных автомобилей владелец назначается на стороне сервера — случайный существующий клиент;
+- подключение к генератору повторяется с задержкой, пока тот не поднимется (ретрай-цикл).
 
 ## База данных и миграции
 
@@ -24,23 +39,24 @@
 - Удаление связанных сущностей ограничено (`DeleteBehavior.Restrict`).
 - Специализация механика сохраняется строкой.
 - Вычисляемое свойство `TotalCost` в базе не сохраняется (настроено через `Ignore`).
-- Имена таблиц и столбцов в PostgreSQL задаются в `snake_case`.
+- Имена таблиц и столбцов в PostgreSQL задаются атрибутами `[Column]` доменных моделей в `snake_case`.
 
 Созданы миграции:
 1. `InitialCreate` — создает таблицы и заполняет их начальными данными из `DataSeed`.
 2. `AddUserAuthentication` — добавляет таблицу `users` для администратора.
+3. `SnakeCaseNaming` — переименовывает столбцы в `snake_case`.
 
 Для детерминированного заполнения (чтобы ID записей не менялись при пересоздании БД) в `DataSeed` заданы фиксированные `Guid`.
 
 Команды для работы с миграциями, как пример:
 ```commandline
-dotnet ef migrations add InitialCreate --project AutoService.Infrastructure --startup-project AutoService.Api
-dotnet ef database update --project AutoService.Infrastructure --startup-project AutoService.Api
+dotnet ef migrations add InitialCreate --project AutoService.Infrastructure.PostgreSQL --startup-project AutoService.Api
+dotnet ef database update --project AutoService.Infrastructure.PostgreSQL --startup-project AutoService.Api
 ```
 
 ## Аутентификация (JWT)
 
-Все рабочие эндпоинты (кроме логина) требуют авторизации. Добавлен `AuthController` и `AuthService`.
+Все рабочие эндпоинты (кроме логина) требуют авторизации. Добавлен `AuthController` и `AuthService`. Параметры JWT вынесены в опции `JwtOptions` (секция `Jwt`) с валидацией на старте приложения.
 - Логин: `admin`
 - Пароль: `Admin123!`
 
@@ -70,7 +86,9 @@ dotnet ef database update --project AutoService.Infrastructure --startup-project
 
 Для тестирования используется **xUnit v3**. Тесты разделены на два проекта:
 - `AutoService.Tests` — 5 юнит-тестов на LINQ (из ЛР1, работают по `DataSeed`).
-- `AutoService.IntegrationTests` — 2 интеграционных теста (`ApiIntegrationTests`), которые запускают оркестратор **.NET Aspire** с контейнером PostgreSQL, получают JWT-токен и проверяют ответы HTTP-эндпоинтов (включая проверку ответа 401 Unauthorized без токена). Оркестратор поднимается один раз для всех тестов с помощью общей фикстуры `AspireAppFixture` (xUnit collection fixture).
+- `AutoService.IntegrationTests` — 3 интеграционных теста, которые поднимают оркестратор **.NET Aspire** с контейнером PostgreSQL (общая фикстура `AspireAppFixture`, оркестратор стартует один раз на все тесты):
+  - `ApiIntegrationTests` — проверка HTTP-эндпоинтов с JWT-авторизацией (включая ответ 401 без токена);
+  - `GeneratorTests` — проверка gRPC-стриминга: генератор отдаёт ровно запрошенное количество сущностей с последовательной нумерацией.
 
 С помощью команды
 ```commandline
@@ -79,13 +97,12 @@ dotnet test
 получим результат выполнения:
 ```commandline
 Сводка тестового запуска: Пройден!
-  итог: 7
+  итог: 8
   сбой: 0
-  успешно: 7
+  успешно: 8
   пропущено: 0
-  длительность: 32s 987ms
 ```
-Длительность тестового запуска объясняется запуском Aspire: перед интеграционными тестами поднимаются контейнер с PostgreSQL и само приложение.
+Длительность тестового запуска объясняется запуском Aspire: перед интеграционными тестами поднимаются контейнер с PostgreSQL и приложения.
 
 ## Запуск
 1. Восстановить зависимости: `dotnet restore`
@@ -93,3 +110,5 @@ dotnet test
 3. Открыть в браузере документацию Swagger по адресу: `http://localhost:5199/swagger`.
 
 Запуск также осуществляется через IDE: необходимо запустить проект AutoService.AppHost, и браузер со страницей Swagger UI откроется автоматически.
+
+При каждом старте сервер импортирует по 10 клиентов, 10 автомобилей, 5 механиков и 5 видов работ из генератора. Поскольку данные PostgreSQL сохраняются между запусками (контейнер с volume), сгенерированные сущности накапливаются.
