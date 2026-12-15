@@ -5,6 +5,7 @@
   <Project Path="AutoService.Contracts/AutoService.Contracts.csproj" />
   <Project Path="AutoService.Contracts.Grpc/AutoService.Contracts.Grpc.csproj" />
   <Project Path="AutoService.Domain/AutoService.Domain.csproj" />
+  <Project Path="AutoService.Generator/AutoService.Generator.csproj" />
   <Project Path="AutoService.Infrastructure/AutoService.Infrastructure.csproj" />
   <Project Path="AutoService.Infrastructure.PostgreSQL/AutoService.Infrastructure.PostgreSQL.csproj" />
   <Project Path="AutoService.IntegrationTests/AutoService.IntegrationTests.csproj" />
