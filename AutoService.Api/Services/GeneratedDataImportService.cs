@@ -15,20 +15,21 @@ public class GeneratedDataImportService(
     IServiceScopeFactory scopeFactory,
     ILogger<GeneratedDataImportService> logger) : BackgroundService
 {
-    private static readonly TimeSpan StartupDelay = TimeSpan.FromSeconds(5);
-    private static readonly TimeSpan RetryDelay = TimeSpan.FromSeconds(5);
+    private static readonly TimeSpan _startupDelay = TimeSpan.FromSeconds(1);
+    private static readonly TimeSpan _retryDelay = TimeSpan.FromSeconds(5);
 
     /// <summary>
     /// Дождаться готовности зависимостей и импортировать сгенерированные данные.
     /// </summary>
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
-        await Task.Delay(StartupDelay, stoppingToken);
+        await Task.Delay(_startupDelay, stoppingToken);
 
         await ImportWithRetry(EntityKind.Client, 10, stoppingToken);
         await ImportWithRetry(EntityKind.Mechanic, 5, stoppingToken);
         await ImportWithRetry(EntityKind.WorkType, 5, stoppingToken);
-        await ImportWithRetry(EntityKind.Car, 10, stoppingToken);
+        await ImportWithRetry(EntityKind.Car, 15, stoppingToken);
+        await ImportWithRetry(EntityKind.Order, 20, stoppingToken);
 
         logger.LogInformation("Импорт сгенерированных данных завершён");
     }
@@ -44,8 +45,8 @@ public class GeneratedDataImportService(
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
-                logger.LogWarning(ex, "Не удалось получить данные от генератора, повтор через {Delay}", RetryDelay);
-                await Task.Delay(RetryDelay, cancellationToken);
+                logger.LogWarning(ex, "Не удалось получить данные от генератора, повтор через {Delay}", _retryDelay);
+                await Task.Delay(_retryDelay, cancellationToken);
             }
         }
     }
@@ -113,17 +114,73 @@ public class GeneratedDataImportService(
                         Brand = entity.Car.Brand,
                         Model = entity.Car.Model,
                         Year = entity.Car.Year,
-                        ClientId = await PickRandomClientId(scope)
+                        ClientId = await PickClientId(scope, entity.Sequence)
                     });
+                break;
+
+            case GeneratedEntity.EntityOneofCase.Order:
+                await SaveOrder(scope, entity.Order, entity.Sequence);
                 break;
         }
     }
 
-    private static async Task<Guid> PickRandomClientId(IServiceScope scope)
+    private static async Task<Guid> PickClientId(IServiceScope scope, int sequence)
     {
         var clients = (await scope.ServiceProvider.GetRequiredService<IClientRepository>().GetAllAsync())
             .Select(client => client.Id)
+            .OrderBy(id => id)
             .ToList();
-        return clients[Random.Shared.Next(clients.Count)];
+
+        if (clients.Count == 0)
+            throw new InvalidOperationException("Нет клиентов для привязки автомобиля");
+
+        return clients[(sequence - 1) % clients.Count];
+    }
+
+    private static async Task SaveOrder(IServiceScope scope, OrderMessage orderMessage, int sequence)
+    {
+        var services = scope.ServiceProvider;
+
+        var clients = (await services.GetRequiredService<IClientRepository>().GetAllAsync())
+            .Select(c => c.Id).OrderBy(id => id).ToList();
+        var cars = (await services.GetRequiredService<ICarRepository>().GetAllAsync()).ToList();
+        var mechanics = (await services.GetRequiredService<IMechanicRepository>().GetAllAsync())
+            .Select(m => m.Id).OrderBy(id => id).ToList();
+        var workTypes = (await services.GetRequiredService<IWorkTypeRepository>().GetAllAsync())
+            .Select(w => w.Id).OrderBy(id => id).ToList();
+
+        if (clients.Count == 0 || cars.Count == 0 || mechanics.Count == 0 || workTypes.Count == 0)
+            throw new InvalidOperationException("Недостаточно данных для создания заказа");
+
+        var clientId = clients[(sequence - 1) % clients.Count];
+        var clientCars = cars.Where(c => c.ClientId == clientId).ToList();
+        var carId = clientCars.Count > 0
+            ? clientCars[(sequence - 1) / clients.Count % clientCars.Count].Id
+            : cars[(sequence - 1) % cars.Count].Id;
+        var mechanicId = mechanics[(sequence - 1) % mechanics.Count];
+
+        var workIds = new List<Guid>
+        {
+            workTypes[(sequence - 1) % workTypes.Count]
+        };
+        if (orderMessage.WorkCount > 1 && workTypes.Count > 1)
+        {
+            workIds.Add(workTypes[sequence % workTypes.Count]);
+        }
+
+        var acceptedAt = DateTime.UtcNow
+            .AddDays(-(7 + (sequence - 1) % 10))
+            .AddMinutes(-sequence);
+        var issuedAt = acceptedAt.AddHours(2);
+
+        await services.GetRequiredService<IOrderService>().CreateAsync(new OrderDto
+        {
+            CarId = carId,
+            ClientId = clientId,
+            MechanicId = mechanicId,
+            WorkIds = workIds,
+            AcceptedAt = acceptedAt,
+            IssuedAt = issuedAt
+        });
     }
 }
