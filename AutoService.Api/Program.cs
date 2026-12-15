@@ -97,6 +97,10 @@ builder.Services.AddScoped<IWorkTypeService, WorkTypeService>();
 builder.Services.AddScoped<IAnalyticsService, AnalyticsService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 
+builder.Services.AddGrpcClient<AutoService.Contracts.Grpc.Generator.GeneratorService.GeneratorServiceClient>(options =>
+    options.Address = new Uri("http://generator"));
+builder.Services.AddHostedService<GeneratedDataImportService>();
+
 var app = builder.Build();
 
 app.MapDefaultEndpoints();

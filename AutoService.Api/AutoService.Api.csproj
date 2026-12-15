@@ -8,6 +8,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="Grpc.Net.ClientFactory" Version="2.85.0" />
     <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.14" />
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.14" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.3">
@@ -19,6 +20,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\AutoService.ServiceDefaults\AutoService.ServiceDefaults.csproj" />
+    <ProjectReference Include="..\AutoService.Contracts.Grpc\AutoService.Contracts.Grpc.csproj" />
     <ProjectReference Include="..\AutoService.Domain\AutoService.Domain.csproj" />
     <ProjectReference Include="..\AutoService.Application\AutoService.Application.csproj" />
     <ProjectReference Include="..\AutoService.Contracts\AutoService.Contracts.csproj" />
