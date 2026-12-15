@@ -80,6 +80,8 @@ public sealed class AspireAppFixture : IAsyncLifetime
             }
             catch (Exception) when (!timeout.IsCancellationRequested)
             {
+                await Task.Delay(1000, timeout.Token);
+                continue;
             }
 
             await Task.Delay(1000, timeout.Token);
