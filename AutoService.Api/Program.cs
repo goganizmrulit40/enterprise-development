@@ -99,9 +99,15 @@ builder.Services.AddScoped<IAuthService, AuthService>();
 
 builder.Services.AddGrpcClient<AutoService.Contracts.Grpc.Generator.GeneratorService.GeneratorServiceClient>(options =>
     options.Address = new Uri("https://generator"))
-    .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler
+    .ConfigurePrimaryHttpMessageHandler(() =>
     {
-        ServerCertificateCustomValidationCallback = HttpClientHandler.DangerousAcceptAnyServerCertificateValidator
+        var handler = new HttpClientHandler();
+        if (builder.Environment.IsDevelopment())
+        {
+            handler.ServerCertificateCustomValidationCallback =
+                HttpClientHandler.DangerousAcceptAnyServerCertificateValidator;
+        }
+        return handler;
     });
 builder.Services.AddHostedService<GeneratedDataImportService>();
 
