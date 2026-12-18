@@ -7,6 +7,7 @@ namespace AutoService.Api.Controllers;
 /// <summary>
 /// Контроллер для управления заказами.
 /// </summary>
+/// <param name="orderService">Сервис для работы с заказами.</param>
 [ApiController]
 [Route("api/[controller]")]
 public class OrdersController(IOrderService orderService) : ControllerBase
@@ -14,6 +15,7 @@ public class OrdersController(IOrderService orderService) : ControllerBase
     /// <summary>
     /// Получить список всех заказов.
     /// </summary>
+    /// <returns>Список всех заказов.</returns>
     [HttpGet]
     public async Task<ActionResult<IEnumerable<OrderDto>>> GetAll()
     {
@@ -24,6 +26,7 @@ public class OrdersController(IOrderService orderService) : ControllerBase
     /// Получить заказ по идентификатору.
     /// </summary>
     /// <param name="id">Идентификатор заказа.</param>
+    /// <returns>Данные заказа или 404, если заказ не найден.</returns>
     [HttpGet("{id}")]
     public async Task<ActionResult<OrderDto>> GetById(Guid id)
     {
@@ -36,6 +39,7 @@ public class OrdersController(IOrderService orderService) : ControllerBase
     /// Добавить новый заказ.
     /// </summary>
     /// <param name="newOrder">Данные нового заказа.</param>
+    /// <returns>Созданный заказ и ссылка на получение по идентификатору.</returns>
     [HttpPost]
     public async Task<ActionResult<OrderDto>> Create([FromBody] OrderDto newOrder)
     {
@@ -48,6 +52,7 @@ public class OrdersController(IOrderService orderService) : ControllerBase
     /// </summary>
     /// <param name="id">Идентификатор заказа.</param>
     /// <param name="updatedOrder">Новые данные заказа.</param>
+    /// <returns>Результат выполнения обновления (204 No Content).</returns>
     [HttpPut("{id}")]
     public async Task<IActionResult> Update(Guid id, [FromBody] OrderUpdateDto updatedOrder)
     {
@@ -59,6 +64,7 @@ public class OrdersController(IOrderService orderService) : ControllerBase
     /// Удалить заказ по идентификатору.
     /// </summary>
     /// <param name="id">Идентификатор заказа.</param>
+    /// <returns>Результат выполнения удаления (204 No Content).</returns>
     [HttpDelete("{id}")]
     public async Task<IActionResult> Delete(Guid id)
     {

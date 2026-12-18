@@ -7,6 +7,7 @@ namespace AutoService.Api.Controllers;
 /// <summary>
 /// Контроллер для управления автомобилями.
 /// </summary>
+/// <param name="carService">Сервис для работы с автомобилями.</param>
 [ApiController]
 [Route("api/[controller]")]
 public class CarsController(ICarService carService) : ControllerBase
@@ -14,6 +15,7 @@ public class CarsController(ICarService carService) : ControllerBase
     /// <summary>
     /// Получить список всех автомобилей.
     /// </summary>
+    /// <returns>Список всех автомобилей.</returns>
     [HttpGet]
     public async Task<ActionResult<IEnumerable<CarDto>>> GetAll()
     {
@@ -25,6 +27,7 @@ public class CarsController(ICarService carService) : ControllerBase
     /// Получить автомобиль по его идентификатору.
     /// </summary>
     /// <param name="id">Идентификатор автомобиля.</param>
+    /// <returns>Данные автомобиля или 404, если автомобиль не найден.</returns>
     [HttpGet("{id}")]
     public async Task<ActionResult<CarDto>> GetById(Guid id)
     {
@@ -37,6 +40,7 @@ public class CarsController(ICarService carService) : ControllerBase
     /// Добавить новый автомобиль.
     /// </summary>
     /// <param name="newCar">Данные нового автомобиля.</param>
+    /// <returns>Созданный автомобиль и ссылка на получение по идентификатору.</returns>
     [HttpPost]
     public async Task<ActionResult<CarDto>> Create([FromBody] CarDto newCar)
     {
@@ -49,6 +53,7 @@ public class CarsController(ICarService carService) : ControllerBase
     /// </summary>
     /// <param name="id">Идентификатор автомобиля.</param>
     /// <param name="updatedCar">Новые данные автомобиля.</param>
+    /// <returns>Результат выполнения обновления (204 No Content).</returns>
     [HttpPut("{id}")]
     public async Task<IActionResult> Update(Guid id, [FromBody] CarUpdateDto updatedCar)
     {
@@ -60,6 +65,7 @@ public class CarsController(ICarService carService) : ControllerBase
     /// Удалить автомобиль по идентификатору.
     /// </summary>
     /// <param name="id">Идентификатор автомобиля.</param>
+    /// <returns>Результат выполнения удаления (204 No Content).</returns>
     [HttpDelete("{id}")]
     public async Task<IActionResult> Delete(Guid id)
     {
