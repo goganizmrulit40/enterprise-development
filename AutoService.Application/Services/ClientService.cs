@@ -8,11 +8,13 @@ namespace AutoService.Application.Services;
 /// <summary>
 /// Сервис для управления клиентами.
 /// </summary>
+/// <param name="repository">Репозиторий клиентов.</param>
 public class ClientService(IClientRepository repository) : IClientService
 {
     /// <summary>
     /// Получить список всех клиентов.
     /// </summary>
+    /// <returns>Коллекция DTO всех клиентов.</returns>
     public async Task<IEnumerable<ClientDto>> GetAllAsync()
     {
         var clients = await repository.GetAllAsync();
@@ -22,6 +24,8 @@ public class ClientService(IClientRepository repository) : IClientService
     /// <summary>
     /// Получить клиента по идентификатору.
     /// </summary>
+    /// <param name="id">Идентификатор клиента.</param>
+    /// <returns>DTO клиента или null, если клиент не найден.</returns>
     public async Task<ClientDto?> GetByIdAsync(Guid id)
     {
         var client = await repository.GetByIdAsync(id);
@@ -32,6 +36,8 @@ public class ClientService(IClientRepository repository) : IClientService
     /// <summary>
     /// Добавить нового клиента.
     /// </summary>
+    /// <param name="clientDto">Данные нового клиента.</param>
+    /// <returns>Созданный DTO клиента с присвоенным идентификатором.</returns>
     public async Task<ClientDto> CreateAsync(ClientDto clientDto)
     {
         var client = new Client
@@ -48,6 +54,10 @@ public class ClientService(IClientRepository repository) : IClientService
     /// <summary>
     /// Обновить данные клиента.
     /// </summary>
+    /// <param name="id">Идентификатор клиента.</param>
+    /// <param name="clientDto">Новые данные клиента.</param>
+    /// <returns>Задача выполнения обновления.</returns>
+    /// <exception cref="KeyNotFoundException">Выбрасывается, если клиент не найден.</exception>
     public async Task UpdateAsync(Guid id, ClientUpdateDto clientDto)
     {
         var client = await repository.GetByIdAsync(id)
@@ -61,6 +71,8 @@ public class ClientService(IClientRepository repository) : IClientService
     /// <summary>
     /// Удалить клиента.
     /// </summary>
+    /// <param name="id">Идентификатор клиента.</param>
+    /// <returns>Задача выполнения удаления.</returns>
     public async Task DeleteAsync(Guid id)
     {
         var client = await repository.GetByIdAsync(id);

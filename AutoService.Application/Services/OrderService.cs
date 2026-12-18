@@ -8,6 +8,11 @@ namespace AutoService.Application.Services;
 /// <summary>
 /// Сервис для управления заказами.
 /// </summary>
+/// <param name="repository">Репозиторий заказов.</param>
+/// <param name="workRepository">Репозиторий видов работ.</param>
+/// <param name="carRepository">Репозиторий автомобилей.</param>
+/// <param name="clientRepository">Репозиторий клиентов.</param>
+/// <param name="mechanicRepository">Репозиторий механиков.</param>
 public class OrderService(
     IOrderRepository repository,
     IWorkTypeRepository workRepository,
@@ -18,6 +23,7 @@ public class OrderService(
     /// <summary>
     /// Получить список всех заказов.
     /// </summary>
+    /// <returns>Коллекция DTO всех заказов.</returns>
     public async Task<IEnumerable<OrderDto>> GetAllAsync()
     {
         var orders = await repository.GetAllAsync();
@@ -27,6 +33,8 @@ public class OrderService(
     /// <summary>
     /// Получить заказ по идентификатору.
     /// </summary>
+    /// <param name="id">Идентификатор заказа.</param>
+    /// <returns>DTO заказа или null, если заказ не найден.</returns>
     public async Task<OrderDto?> GetByIdAsync(Guid id)
     {
         var o = await repository.GetByIdAsync(id);
@@ -36,6 +44,9 @@ public class OrderService(
     /// <summary>
     /// Добавить новый заказ.
     /// </summary>
+    /// <param name="orderDto">Данные нового заказа.</param>
+    /// <returns>Созданный DTO заказа с присвоенным идентификатором.</returns>
+    /// <exception cref="Exception">Выбрасывается, если не найден автомобиль, клиент или механик.</exception>
     public async Task<OrderDto> CreateAsync(OrderDto orderDto)
     {
         var car = await carRepository.GetByIdAsync(orderDto.CarId)
@@ -74,6 +85,11 @@ public class OrderService(
     /// <summary>
     /// Обновить данные заказа.
     /// </summary>
+    /// <param name="id">Идентификатор заказа.</param>
+    /// <param name="orderDto">Новые данные заказа.</param>
+    /// <returns>Задача выполнения обновления.</returns>
+    /// <exception cref="KeyNotFoundException">Выбрасывается, если заказ не найден.</exception>
+    /// <exception cref="Exception">Выбрасывается, если не найден связанный автомобиль, клиент или механик.</exception>
     public async Task UpdateAsync(Guid id, OrderUpdateDto orderDto)
     {
         var order = await repository.GetByIdAsync(id)
@@ -109,6 +125,8 @@ public class OrderService(
     /// <summary>
     /// Удалить заказ.
     /// </summary>
+    /// <param name="id">Идентификатор заказа.</param>
+    /// <returns>Задача выполнения удаления.</returns>
     public async Task DeleteAsync(Guid id)
     {
         var order = await repository.GetByIdAsync(id);
@@ -119,6 +137,8 @@ public class OrderService(
     /// <summary>
     /// Вспомогательный метод для маппинга доменной модели в DTO.
     /// </summary>
+    /// <param name="o">Доменная модель заказа.</param>
+    /// <returns>DTO заказа.</returns>
     private static OrderDto MapToDto(Order o)
     {
         return new OrderDto

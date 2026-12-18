@@ -8,11 +8,14 @@ namespace AutoService.Application.Services;
 /// <summary>
 /// Сервис для управления автомобилями.
 /// </summary>
+/// <param name="repository">Репозиторий автомобилей.</param>
+/// <param name="clientRepository">Репозиторий клиентов.</param>
 public class CarService(ICarRepository repository, IClientRepository clientRepository) : ICarService
 {
     /// <summary>
     /// Получить список всех автомобилей.
     /// </summary>
+    /// <returns>Коллекция DTO всех автомобилей.</returns>
     public async Task<IEnumerable<CarDto>> GetAllAsync()
     {
         var cars = await repository.GetAllAsync();
@@ -31,6 +34,8 @@ public class CarService(ICarRepository repository, IClientRepository clientRepos
     /// <summary>
     /// Получить автомобиль по идентификатору.
     /// </summary>
+    /// <param name="id">Идентификатор автомобиля.</param>
+    /// <returns>DTO автомобиля или null, если автомобиль не найден.</returns>
     public async Task<CarDto?> GetByIdAsync(Guid id)
     {
         var car = await repository.GetByIdAsync(id);
@@ -50,6 +55,9 @@ public class CarService(ICarRepository repository, IClientRepository clientRepos
     /// <summary>
     /// Добавить новый автомобиль.
     /// </summary>
+    /// <param name="carDto">Данные нового автомобиля.</param>
+    /// <returns>Созданный DTO автомобиля с присвоенным идентификатором.</returns>
+    /// <exception cref="Exception">Выбрасывается, если клиент-владелец не найден.</exception>
     public async Task<CarDto> CreateAsync(CarDto carDto)
     {
         var client = await clientRepository.GetByIdAsync(carDto.ClientId)
@@ -75,6 +83,11 @@ public class CarService(ICarRepository repository, IClientRepository clientRepos
     /// <summary>
     /// Обновить существующий автомобиль.
     /// </summary>
+    /// <param name="id">Идентификатор автомобиля.</param>
+    /// <param name="carDto">Новые данные автомобиля.</param>
+    /// <returns>Задача выполнения обновления.</returns>
+    /// <exception cref="KeyNotFoundException">Выбрасывается, если автомобиль не найден.</exception>
+    /// <exception cref="Exception">Выбрасывается, если клиент-владелец не найден.</exception>
     public async Task UpdateAsync(Guid id, CarUpdateDto carDto)
     {
         var car = await repository.GetByIdAsync(id)
@@ -96,6 +109,8 @@ public class CarService(ICarRepository repository, IClientRepository clientRepos
     /// <summary>
     /// Удалить автомобиль.
     /// </summary>
+    /// <param name="id">Идентификатор автомобиля.</param>
+    /// <returns>Задача выполнения удаления.</returns>
     public async Task DeleteAsync(Guid id)
     {
         var car = await repository.GetByIdAsync(id);

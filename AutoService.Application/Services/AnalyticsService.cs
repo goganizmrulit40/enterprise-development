@@ -7,6 +7,10 @@ namespace AutoService.Application.Services;
 /// <summary>
 /// Сервис для выполнения аналитических запросов.
 /// </summary>
+/// <param name="mechanicRepo">Репозиторий механиков.</param>
+/// <param name="clientRepo">Репозиторий клиентов.</param>
+/// <param name="orderRepo">Репозиторий заказов.</param>
+/// <param name="workRepo">Репозиторий видов работ.</param>
 public class AnalyticsService(
     IMechanicRepository mechanicRepo,
     IClientRepository clientRepo,
@@ -17,6 +21,8 @@ public class AnalyticsService(
     /// 1. Получить механиков, специализирующихся на выбранном виде работ.
     /// </summary>
     /// <param name="workName">Название работы (например, "Диагностика ходовой").</param>
+    /// <returns>Коллекция DTO механиков, специализирующихся на указанной работе.</returns>
+    /// <exception cref="KeyNotFoundException">Выбрасывается, если работа с указанным названием не найдена.</exception>
     public async Task<IEnumerable<MechanicReportDto>> GetMechanicsByWorkAsync(string workName)
     {
         var works = await workRepo.GetAllAsync();
@@ -37,6 +43,8 @@ public class AnalyticsService(
     /// 2. Получить клиентов указанного механика, упорядоченных по ФИО.
     /// </summary>
     /// <param name="mechanicId">Идентификатор механика.</param>
+    /// <returns>Коллекция DTO клиентов указанного механика, упорядоченная по ФИО.</returns>
+    /// <exception cref="KeyNotFoundException">Выбрасывается, если механик не найден.</exception>
     public async Task<IEnumerable<ClientMechanicReportDto>> GetClientsByMechanicAsync(Guid mechanicId)
     {
         var mechanics = await mechanicRepo.GetAllAsync();
@@ -65,6 +73,7 @@ public class AnalyticsService(
     /// <summary>
     /// 3. Получить клиентов с повторными обращениями за последний месяц.
     /// </summary>
+    /// <returns>Коллекция DTO клиентов с повторными обращениями за последние 30 дней.</returns>
     public async Task<IEnumerable<RepeatClientReportDto>> GetRepeatClientsAsync()
     {
         var monthAgo = DateTime.UtcNow.AddDays(-30);
@@ -87,6 +96,8 @@ public class AnalyticsService(
     /// 4. Подсчитать суммарную стоимость работ для выбранного заказа.
     /// </summary>
     /// <param name="orderId">Идентификатор заказа.</param>
+    /// <returns>Суммарная стоимость работ в указанном заказе.</returns>
+    /// <exception cref="KeyNotFoundException">Выбрасывается, если заказ не найден.</exception>
     public async Task<decimal> GetOrderTotalCostAsync(Guid orderId)
     {
         var orders = await orderRepo.GetAllAsync();
@@ -99,6 +110,7 @@ public class AnalyticsService(
     /// <summary>
     /// 5. Получить топ 5 наиболее частых видов работ.
     /// </summary>
+    /// <returns>Коллекция из пяти наиболее частых видов работ с количеством обращений.</returns>
     public async Task<IEnumerable<TopWorkReportDto>> GetTop5WorksAsync()
     {
         var orders = await orderRepo.GetAllAsync();

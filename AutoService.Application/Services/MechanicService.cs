@@ -8,11 +8,13 @@ namespace AutoService.Application.Services;
 /// <summary>
 /// Сервис для управления механиками.
 /// </summary>
+/// <param name="repository">Репозиторий механиков.</param>
 public class MechanicService(IMechanicRepository repository) : IMechanicService
 {
     /// <summary>
     /// Получить список всех механиков.
     /// </summary>
+    /// <returns>Коллекция DTO всех механиков.</returns>
     public async Task<IEnumerable<MechanicDto>> GetAllAsync()
     {
         var mechanics = await repository.GetAllAsync();
@@ -26,6 +28,8 @@ public class MechanicService(IMechanicRepository repository) : IMechanicService
     /// <summary>
     /// Получить механика по идентификатору.
     /// </summary>
+    /// <param name="id">Идентификатор механика.</param>
+    /// <returns>DTO механика или null, если механик не найден.</returns>
     public async Task<MechanicDto?> GetByIdAsync(Guid id)
     {
         var m = await repository.GetByIdAsync(id);
@@ -40,6 +44,8 @@ public class MechanicService(IMechanicRepository repository) : IMechanicService
     /// <summary>
     /// Добавить нового механика.
     /// </summary>
+    /// <param name="mechanicDto">Данные нового механика.</param>
+    /// <returns>Созданный DTO механика с присвоенным идентификатором.</returns>
     public async Task<MechanicDto> CreateAsync(MechanicDto mechanicDto)
     {
         var mechanic = new Mechanic
@@ -58,6 +64,10 @@ public class MechanicService(IMechanicRepository repository) : IMechanicService
     /// <summary>
     /// Обновить данные механика.
     /// </summary>
+    /// <param name="id">Идентификатор механика.</param>
+    /// <param name="mechanicDto">Новые данные механика.</param>
+    /// <returns>Задача выполнения обновления.</returns>
+    /// <exception cref="KeyNotFoundException">Выбрасывается, если механик не найден.</exception>
     public async Task UpdateAsync(Guid id, MechanicUpdateDto mechanicDto)
     {
         var mechanic = await repository.GetByIdAsync(id)
@@ -73,6 +83,8 @@ public class MechanicService(IMechanicRepository repository) : IMechanicService
     /// <summary>
     /// Удалить механика.
     /// </summary>
+    /// <param name="id">Идентификатор механика.</param>
+    /// <returns>Задача выполнения удаления.</returns>
     public async Task DeleteAsync(Guid id)
     {
         var mechanic = await repository.GetByIdAsync(id);
