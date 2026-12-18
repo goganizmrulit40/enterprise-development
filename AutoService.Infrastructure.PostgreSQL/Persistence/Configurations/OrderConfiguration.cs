@@ -5,18 +5,19 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 namespace AutoService.Infrastructure.PostgreSQL.Persistence.Configurations;
 
 /// <summary>
-/// Конфигурация таблицы заказов
+/// Конфигурация таблицы заказов.
 /// </summary>
 public class OrderConfiguration : IEntityTypeConfiguration<Order>
 {
     /// <summary>
-    /// Название связующей таблицы со списком работ заказа
+    /// Название связующей таблицы со списком работ заказа.
     /// </summary>
     public const string JoinTableName = "order_works";
 
     /// <summary>
-    /// Настроить отображение заказа на таблицу базы данных
+    /// Настроить отображение заказа на таблицу базы данных.
     /// </summary>
+    /// <param name="builder">Построитель сущности заказа.</param>
     public void Configure(EntityTypeBuilder<Order> builder)
     {
         builder.ToTable("orders");

@@ -6,40 +6,45 @@ using Microsoft.EntityFrameworkCore;
 namespace AutoService.Infrastructure.PostgreSQL.Persistence;
 
 /// <summary>
-/// Контекст базы данных автосервиса
+/// Контекст базы данных автосервиса.
 /// </summary>
+/// <param name="options">Параметры настройки контекста базы данных.</param>
 public class AutoServiceDbContext(DbContextOptions<AutoServiceDbContext> options) : DbContext(options)
 {
     /// <summary>
-    /// Клиенты автосервиса
+    /// Клиенты автосервиса.
     /// </summary>
     public DbSet<Client> Clients => Set<Client>();
 
     /// <summary>
-    /// Автомобили клиентов
+    /// Автомобили клиентов.
     /// </summary>
     public DbSet<Car> Cars => Set<Car>();
 
     /// <summary>
-    /// Механики автосервиса
+    /// Механики автосервиса.
     /// </summary>
     public DbSet<Mechanic> Mechanics => Set<Mechanic>();
 
     /// <summary>
-    /// Виды работ автосервиса
+    /// Виды работ автосервиса.
     /// </summary>
     public DbSet<WorkType> WorkTypes => Set<WorkType>();
 
     /// <summary>
-    /// Заказы автосервиса
+    /// Заказы автосервиса.
     /// </summary>
     public DbSet<Order> Orders => Set<Order>();
 
     /// <summary>
-    /// Пользователи приложения
+    /// Пользователи приложения.
     /// </summary>
     public DbSet<User> Users => Set<User>();
 
+    /// <summary>
+    /// Настроить модель базы данных: применить конфигурации сущностей и начальные данные.
+    /// </summary>
+    /// <param name="modelBuilder">Построитель модели EF Core.</param>
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(AutoServiceDbContext).Assembly);
@@ -48,8 +53,9 @@ public class AutoServiceDbContext(DbContextOptions<AutoServiceDbContext> options
     }
 
     /// <summary>
-    /// Начальное заполнение таблиц данными из DataSeed
+    /// Начальное заполнение таблиц данными из DataSeed.
     /// </summary>
+    /// <param name="modelBuilder">Построитель модели EF Core.</param>
     private static void Seed(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<Client>().HasData(DataSeed.Clients);

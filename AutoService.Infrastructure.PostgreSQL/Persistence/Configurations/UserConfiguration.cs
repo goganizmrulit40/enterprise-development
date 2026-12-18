@@ -5,13 +5,14 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 namespace AutoService.Infrastructure.PostgreSQL.Persistence.Configurations;
 
 /// <summary>
-/// Конфигурация таблицы пользователей
+/// Конфигурация таблицы пользователей.
 /// </summary>
 public class UserConfiguration : IEntityTypeConfiguration<User>
 {
     /// <summary>
-    /// Настроить отображение пользователя на таблицу базы данных
+    /// Настроить отображение пользователя на таблицу базы данных.
     /// </summary>
+    /// <param name="builder">Построитель сущности пользователя.</param>
     public void Configure(EntityTypeBuilder<User> builder)
     {
         builder.ToTable("users");

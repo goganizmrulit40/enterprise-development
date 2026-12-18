@@ -5,13 +5,14 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 namespace AutoService.Infrastructure.PostgreSQL.Persistence.Configurations;
 
 /// <summary>
-/// Конфигурация таблицы видов работ
+/// Конфигурация таблицы видов работ.
 /// </summary>
 public class WorkTypeConfiguration : IEntityTypeConfiguration<WorkType>
 {
     /// <summary>
-    /// Настроить отображение вида работ на таблицу базы данных
+    /// Настроить отображение вида работ на таблицу базы данных.
     /// </summary>
+    /// <param name="builder">Построитель сущности вида работ.</param>
     public void Configure(EntityTypeBuilder<WorkType> builder)
     {
         builder.ToTable("work_types");

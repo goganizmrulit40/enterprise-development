@@ -5,13 +5,14 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 namespace AutoService.Infrastructure.PostgreSQL.Persistence.Configurations;
 
 /// <summary>
-/// Конфигурация таблицы автомобилей
+/// Конфигурация таблицы автомобилей.
 /// </summary>
 public class CarConfiguration : IEntityTypeConfiguration<Car>
 {
     /// <summary>
-    /// Настроить отображение автомобиля на таблицу базы данных
+    /// Настроить отображение автомобиля на таблицу базы данных.
     /// </summary>
+    /// <param name="builder">Построитель сущности автомобиля.</param>
     public void Configure(EntityTypeBuilder<Car> builder)
     {
         builder.ToTable("cars");

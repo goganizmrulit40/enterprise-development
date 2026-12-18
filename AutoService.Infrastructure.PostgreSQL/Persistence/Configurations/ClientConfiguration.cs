@@ -5,13 +5,14 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 namespace AutoService.Infrastructure.PostgreSQL.Persistence.Configurations;
 
 /// <summary>
-/// Конфигурация таблицы клиентов
+/// Конфигурация таблицы клиентов.
 /// </summary>
 public class ClientConfiguration : IEntityTypeConfiguration<Client>
 {
     /// <summary>
-    /// Настроить отображение клиента на таблицу базы данных
+    /// Настроить отображение клиента на таблицу базы данных.
     /// </summary>
+    /// <param name="builder">Построитель сущности клиента.</param>
     public void Configure(EntityTypeBuilder<Client> builder)
     {
         builder.ToTable("clients");
