@@ -8,12 +8,14 @@ namespace AutoService.IntegrationTests;
 /// <summary>
 /// Интеграционные тесты сервиса генерации данных.
 /// </summary>
+/// <param name="fixture">Общая фикстура Aspire, поднимающая приложение.</param>
 [Collection("Aspire integration")]
 public class GeneratorTests(AspireAppFixture fixture)
 {
     /// <summary>
     /// Тест: генератор отдаёт запрошенное количество сущностей потоком.
     /// </summary>
+    /// <returns>Задача выполнения асинхронного теста.</returns>
     [Fact]
     public async Task Generate_WhenRequested_StreamsRequestedCount()
     {

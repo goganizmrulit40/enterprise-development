@@ -10,6 +10,8 @@ namespace AutoService.IntegrationTests;
 /// Интеграционные тесты HTTP-эндпоинтов: запускаются против поднятого
 /// через Aspire приложения (см. <see cref="AspireAppFixture"/>).
 /// </summary>
+/// <param name="fixture">Общая фикстура Aspire, поднимающая приложение.</param>
+/// <param name="output">Средство вывода для логирования хода теста.</param>
 [Collection("Aspire integration")]
 public class ApiIntegrationTests(AspireAppFixture fixture, ITestOutputHelper output)
 {
@@ -18,6 +20,7 @@ public class ApiIntegrationTests(AspireAppFixture fixture, ITestOutputHelper out
     /// <summary>
     /// Тест: проверка получения списка машин, защиты API и ограничений удаления.
     /// </summary>
+    /// <returns>Задача выполнения асинхронного теста.</returns>
     [Fact]
     public async Task GetAllCars_WhenCalled_ReturnsSuccessAndData()
     {
@@ -49,6 +52,7 @@ public class ApiIntegrationTests(AspireAppFixture fixture, ITestOutputHelper out
     /// <summary>
     /// Тест: проверка топ-5 работ через API.
     /// </summary>
+    /// <returns>Задача выполнения асинхронного теста.</returns>
     [Fact]
     public async Task GetTop5Works_WhenCalled_ReturnsSuccessAndData()
     {
@@ -72,6 +76,12 @@ public class ApiIntegrationTests(AspireAppFixture fixture, ITestOutputHelper out
         });
     }
 
+    /// <summary>
+    /// Авторизовать HTTP-клиент, получив JWT-токен через эндпоинт логина.
+    /// </summary>
+    /// <param name="httpClient">HTTP-клиент, для которого устанавливается заголовок Authorization.</param>
+    /// <param name="cancellationToken">Токен отмены.</param>
+    /// <returns>Задача выполнения авторизации.</returns>
     private static async Task AuthorizeAsync(HttpClient httpClient, CancellationToken cancellationToken)
     {
         var response = await httpClient.PostAsJsonAsync("/api/auth/login", new LoginRequestDto
