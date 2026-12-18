@@ -3,9 +3,7 @@ using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Microsoft.Extensions.Logging;
-using Microsoft.Extensions.ServiceDiscovery;
 using OpenTelemetry;
-using OpenTelemetry.Logs;
 using OpenTelemetry.Metrics;
 using OpenTelemetry.Trace;
 
@@ -20,6 +18,9 @@ public static class Extensions
     /// <summary>
     /// Добавить сервису стандартные настройки Aspire.
     /// </summary>
+    /// <typeparam name="TBuilder">Тип построителя приложения.</typeparam>
+    /// <param name="builder">Построитель приложения.</param>
+    /// <returns>Тот же построитель приложения для цепочки вызовов.</returns>
     public static TBuilder AddServiceDefaults<TBuilder>(this TBuilder builder)
         where TBuilder : IHostApplicationBuilder
     {
@@ -41,6 +42,9 @@ public static class Extensions
     /// <summary>
     /// Настроить OpenTelemetry: трассировку, метрики и логи с экспортом по OTLP.
     /// </summary>
+    /// <typeparam name="TBuilder">Тип построителя приложения.</typeparam>
+    /// <param name="builder">Построитель приложения.</param>
+    /// <returns>Тот же построитель приложения для цепочки вызовов.</returns>
     public static TBuilder ConfigureOpenTelemetry<TBuilder>(this TBuilder builder)
         where TBuilder : IHostApplicationBuilder
     {
@@ -67,6 +71,9 @@ public static class Extensions
     /// <summary>
     /// Добавить стандартные проверки работоспособности.
     /// </summary>
+    /// <typeparam name="TBuilder">Тип построителя приложения.</typeparam>
+    /// <param name="builder">Построитель приложения.</param>
+    /// <returns>Тот же построитель приложения для цепочки вызовов.</returns>
     public static TBuilder AddDefaultHealthChecks<TBuilder>(this TBuilder builder)
         where TBuilder : IHostApplicationBuilder
     {
@@ -78,6 +85,8 @@ public static class Extensions
     /// <summary>
     /// Сопоставить стандартные эндпоинты проверок работоспособности.
     /// </summary>
+    /// <param name="app">Экземпляр веб-приложения.</param>
+    /// <returns>Тот же экземпляр веб-приложения для цепочки вызовов.</returns>
     public static WebApplication MapDefaultEndpoints(this WebApplication app)
     {
         if (app.Environment.IsDevelopment())
