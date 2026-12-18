@@ -64,34 +64,48 @@ public static class ContractsFaker
     /// <summary>
     /// Сгенерировать контракт клиента.
     /// </summary>
+    /// <returns>DTO клиента со случайными ФИО и телефоном.</returns>
     public static ClientDto Client() => _clients.Generate();
 
     /// <summary>
     /// Сгенерировать контракт автомобиля (владелец назначается на стороне сервера).
     /// </summary>
+    /// <returns>DTO автомобиля со случайными данными.</returns>
     public static CarDto Car() => _cars.Generate();
 
     /// <summary>
     /// Сгенерировать контракт механика.
     /// </summary>
+    /// <returns>DTO механика со случайными данными.</returns>
     public static MechanicDto Mechanic() => _mechanics.Generate();
 
     /// <summary>
     /// Сгенерировать контракт вида работ.
     /// </summary>
+    /// <returns>DTO вида работ со случайными данными.</returns>
     public static WorkTypeDto WorkType() => _workTypes.Generate();
 
     /// <summary>
     /// Сгенерировать контракт заказа.
     /// </summary>
+    /// <returns>DTO заказа со случайными датами.</returns>
     public static OrderDto Order() => _orders.Generate();
 
+    /// <summary>
+    /// Получить следующее название вида работ по кругу.
+    /// </summary>
+    /// <returns>Уникальное в пределах цикла название работы.</returns>
     private static string NextWorkName()
     {
         var index = (int)((uint)Interlocked.Increment(ref _workNameIndex) % _workNames.Length);
         return _workNames[index];
     }
 
+    /// <summary>
+    /// Сгенерировать случайный государственный номер автомобиля.
+    /// </summary>
+    /// <param name="f">Экземпляр Faker для генерации случайных символов и цифр.</param>
+    /// <returns>Строка государственного номера.</returns>
     private static string Plate(Faker f)
     {
         var letter = () => (char)f.Random.Int('A', 'Z');

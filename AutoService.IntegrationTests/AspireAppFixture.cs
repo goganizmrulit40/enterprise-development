@@ -23,6 +23,10 @@ public sealed class AspireAppFixture : IAsyncLifetime
     public DistributedApplication App => _app
         ?? throw new InvalidOperationException("Приложение не запущено: InitializeAsync не вызывался.");
 
+    /// <summary>
+    /// Поднять оркестратор Aspire и дождаться завершения фонового импорта данных.
+    /// </summary>
+    /// <returns>Задача инициализации фикстуры.</returns>
     public async ValueTask InitializeAsync()
     {
         var appHost = await DistributedApplicationTestingBuilder
@@ -34,6 +38,13 @@ public sealed class AspireAppFixture : IAsyncLifetime
         await WaitForImportCompletedAsync(app, _cts.Token);
     }
 
+    /// <summary>
+    /// Дождаться завершения фонового импорта данных через опрос API.
+    /// </summary>
+    /// <param name="app">Запущенное распределённое приложение Aspire.</param>
+    /// <param name="cancellationToken">Токен отмены ожидания.</param>
+    /// <returns>Задача ожидания готовности данных.</returns>
+    /// <exception cref="TimeoutException">Выбрасывается, если импорт не завершился за отведённое время.</exception>
     private static async Task WaitForImportCompletedAsync(DistributedApplication app, CancellationToken cancellationToken)
     {
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
@@ -90,6 +101,10 @@ public sealed class AspireAppFixture : IAsyncLifetime
         throw new TimeoutException("Импорт данных не завершился за отведённое время");
     }
 
+    /// <summary>
+    /// Освободить ресурсы оркестратора Aspire.
+    /// </summary>
+    /// <returns>Задача освобождения ресурсов.</returns>
     public async ValueTask DisposeAsync()
     {
         if (_app is not null)

@@ -10,6 +10,9 @@ namespace AutoService.Api.Services;
 /// Фоновый сервис импорта сгенерированных контрактов:
 /// вычитывает поток из сервиса генерации и сохраняет сущности через сервисный слой.
 /// </summary>
+/// <param name="generatorClient">gRPC-клиент сервиса генерации данных.</param>
+/// <param name="scopeFactory">Фабрика DI-скоупов для получения сервисов и репозиториев.</param>
+/// <param name="logger">Логгер для записи хода импорта.</param>
 public class GeneratedDataImportService(
     GeneratorService.GeneratorServiceClient generatorClient,
     IServiceScopeFactory scopeFactory,
@@ -21,6 +24,8 @@ public class GeneratedDataImportService(
     /// <summary>
     /// Дождаться готовности зависимостей и импортировать сгенерированные данные.
     /// </summary>
+    /// <param name="stoppingToken">Токен отмены фонового сервиса.</param>
+    /// <returns>Задача выполнения фонового импорта.</returns>
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
         await Task.Delay(_startupDelay, stoppingToken);
@@ -34,6 +39,13 @@ public class GeneratedDataImportService(
         logger.LogInformation("Импорт сгенерированных данных завершён");
     }
 
+    /// <summary>
+    /// Импортировать указанный вид сущностей с повторными попытками при ошибке подключения.
+    /// </summary>
+    /// <param name="kind">Вид импортируемых сущностей.</param>
+    /// <param name="count">Количество запрашиваемых сущностей.</param>
+    /// <param name="cancellationToken">Токен отмены.</param>
+    /// <returns>Задача выполнения импорта с ретраями.</returns>
     private async Task ImportWithRetry(EntityKind kind, int count, CancellationToken cancellationToken)
     {
         while (!cancellationToken.IsCancellationRequested)
@@ -51,6 +63,13 @@ public class GeneratedDataImportService(
         }
     }
 
+    /// <summary>
+    /// Вычитать поток сущностей указанного вида от генератора и сохранить их.
+    /// </summary>
+    /// <param name="kind">Вид импортируемых сущностей.</param>
+    /// <param name="count">Количество запрашиваемых сущностей.</param>
+    /// <param name="cancellationToken">Токен отмены.</param>
+    /// <returns>Задача чтения потока и сохранения сущностей.</returns>
     private async Task Import(EntityKind kind, int count, CancellationToken cancellationToken)
     {
         logger.LogInformation("Запрос генерации {Count} сущностей вида {Kind}", count, kind);
@@ -69,6 +88,12 @@ public class GeneratedDataImportService(
         logger.LogInformation("Импортировано {Imported} сущностей вида {Kind}", imported, kind);
     }
 
+    /// <summary>
+    /// Сохранить одну сгенерированную сущность через сервисный слой.
+    /// </summary>
+    /// <param name="entity">Сгенерированная сущность.</param>
+    /// <param name="cancellationToken">Токен отмены.</param>
+    /// <returns>Задача сохранения сущности.</returns>
     private async Task Save(GeneratedEntity entity, CancellationToken cancellationToken)
     {
         using var scope = scopeFactory.CreateScope();
@@ -124,6 +149,13 @@ public class GeneratedDataImportService(
         }
     }
 
+    /// <summary>
+    /// Выбрать идентификатор клиента для привязки автомобиля по кругу.
+    /// </summary>
+    /// <param name="scope">DI-скоуп для доступа к репозиторию клиентов.</param>
+    /// <param name="sequence">Порядковый номер автомобиля в потоке.</param>
+    /// <returns>Идентификатор клиента-владельца автомобиля.</returns>
+    /// <exception cref="InvalidOperationException">Выбрасывается, если в базе нет клиентов.</exception>
     private static async Task<Guid> PickClientId(IServiceScope scope, int sequence)
     {
         var clients = (await scope.ServiceProvider.GetRequiredService<IClientRepository>().GetAllAsync())
@@ -137,6 +169,14 @@ public class GeneratedDataImportService(
         return clients[(sequence - 1) % clients.Count];
     }
 
+    /// <summary>
+    /// Создать заказ по полученному сообщению генератора.
+    /// </summary>
+    /// <param name="scope">DI-скоуп для доступа к репозиториям и сервису заказов.</param>
+    /// <param name="orderMessage">Сообщение заказа от генератора.</param>
+    /// <param name="sequence">Порядковый номер заказа в потоке.</param>
+    /// <returns>Задача создания заказа.</returns>
+    /// <exception cref="InvalidOperationException">Выбрасывается, если не хватает связанных сущностей.</exception>
     private static async Task SaveOrder(IServiceScope scope, OrderMessage orderMessage, int sequence)
     {
         var services = scope.ServiceProvider;
