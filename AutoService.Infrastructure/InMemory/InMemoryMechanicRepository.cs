@@ -14,16 +14,21 @@ public class InMemoryMechanicRepository : IMechanicRepository
     /// <summary>
     /// Получить список всех механиков.
     /// </summary>
+    /// <returns>Коллекция всех механиков из хранилища в памяти.</returns>
     public Task<IEnumerable<Mechanic>> GetAllAsync() => Task.FromResult(_mechanics.AsEnumerable());
 
     /// <summary>
     /// Получить механика по идентификатору.
     /// </summary>
+    /// <param name="id">Идентификатор механика.</param>
+    /// <returns>Механик или null, если механик не найден.</returns>
     public Task<Mechanic?> GetByIdAsync(Guid id) => Task.FromResult(_mechanics.FirstOrDefault(m => m.Id == id));
 
     /// <summary>
     /// Добавить механика.
     /// </summary>
+    /// <param name="mechanic">Объект механика для добавления.</param>
+    /// <returns>Задача выполнения добавления.</returns>
     public Task AddAsync(Mechanic mechanic)
     {
         _mechanics.Add(mechanic);
@@ -33,6 +38,8 @@ public class InMemoryMechanicRepository : IMechanicRepository
     /// <summary>
     /// Обновить данные механика.
     /// </summary>
+    /// <param name="mechanic">Объект механика с обновлёнными данными.</param>
+    /// <returns>Задача выполнения обновления.</returns>
     public Task UpdateAsync(Mechanic mechanic)
     {
         var index = _mechanics.FindIndex(m => m.Id == mechanic.Id);
@@ -43,6 +50,8 @@ public class InMemoryMechanicRepository : IMechanicRepository
     /// <summary>
     /// Удалить механика.
     /// </summary>
+    /// <param name="mechanic">Объект механика для удаления.</param>
+    /// <returns>Задача выполнения удаления.</returns>
     public Task DeleteAsync(Mechanic mechanic)
     {
         _mechanics.Remove(mechanic);
