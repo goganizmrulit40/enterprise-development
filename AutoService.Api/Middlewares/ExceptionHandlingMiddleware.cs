@@ -7,11 +7,15 @@ namespace AutoService.Api.Middlewares;
 /// <summary>
 /// Middleware для глобальной обработки исключений и логирования.
 /// </summary>
+/// <param name="next">Делегат следующего middleware в конвейере обработки запроса.</param>
+/// <param name="logger">Логгер для записи информации об ошибках.</param>
 public class ExceptionHandlingMiddleware(RequestDelegate next, ILogger<ExceptionHandlingMiddleware> logger)
 {
     /// <summary>
     /// Обработать запрос, перехватывая и логируя исключения нижележащего пайплайна.
     /// </summary>
+    /// <param name="context">Контекст текущего HTTP-запроса.</param>
+    /// <returns>Задача обработки HTTP-запроса.</returns>
     public async Task InvokeAsync(HttpContext context)
     {
         try
@@ -41,6 +45,10 @@ public class ExceptionHandlingMiddleware(RequestDelegate next, ILogger<Exception
     /// <summary>
     /// Записывает сообщение об ошибке в HTTP-ответ.
     /// </summary>
+    /// <param name="context">Контекст текущего HTTP-запроса.</param>
+    /// <param name="statusCode">HTTP-статус ответа с ошибкой.</param>
+    /// <param name="message">Текст сообщения об ошибке.</param>
+    /// <returns>Задача записи ответа об ошибке.</returns>
     private static async Task WriteErrorAsync(HttpContext context, HttpStatusCode statusCode, string message)
     {
         context.Response.ContentType = "application/json";
