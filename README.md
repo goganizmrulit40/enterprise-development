@@ -15,7 +15,7 @@
 - `AutoService.Infrastructure` — реализация репозиториев в памяти.
 - `AutoService.Infrastructure.PostgreSQL` — реализация репозиториев на Entity Framework Core, `AutoServiceDbContext`, конфигурации сущностей и миграции.
 - `AutoService.ServiceDefaults` — стандартные настройки сервисов .NET Aspire (OpenTelemetry, health checks).
-- `AutoService.Generator` — **отдельное приложение** генерации контрактов. Ссылается только на библиотеки контрактов (`AutoService.Contracts`, `AutoService.Contracts.Grpc`), без референсов к серверным проектам.
+- `AutoService.Generator` — **отдельное приложение** генерации контрактов. Ссылается только на библиотеки контрактов (`AutoService.Contracts`, `AutoService.Contracts.Grpc`) и стандартный `AutoService.ServiceDefaults`, без референсов к серверным проектам (`Api`, `Application`, `Infrastructure`).
 - `AutoService.Api` — контроллеры, настройка DI, JWT-авторизации и фонового импорта сгенерированных данных.
 - `AutoService.AppHost` — проект оркестратора .NET Aspire: запускает базу данных, генератор и API.
 
@@ -81,7 +81,7 @@ dotnet ef database update --project AutoService.Infrastructure.PostgreSQL --star
 
 ## Интерфейс приложения (Swagger)
 
-Для удобства тестирования и документирования эндпоинтов подключен Swagger UI. Настроено отображение XML-комментариев (`summary`) из кода. При запуске проекта браузер автоматически открывается на странице Swagger. Для проверки защищенных методов необходимо авторизоваться, нажав кнопку **Authorize**, и вставить полученный JWT-токен.
+Для удобства тестирования и документирования эндпоинтов подключен Swagger UI. Настроено отображение XML-комментариев (summary, param, returns, typeparam) из кода. При запуске проекта браузер автоматически открывается на странице Swagger. Для проверки защищенных методов необходимо авторизоваться, нажав кнопку **Authorize**, и вставить полученный JWT-токен.
 
 ## Тестирование
 
