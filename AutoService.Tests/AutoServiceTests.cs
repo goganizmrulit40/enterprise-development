@@ -3,13 +3,15 @@ using AutoService.Domain.Models;
 namespace AutoService.Tests;
 
 /// <summary>
-/// Класс, хранящий юнит-тесты
+/// Класс, хранящий юнит-тесты аналитических запросов.
 /// </summary>
+/// <param name="fixture">Фикстура с начальными данными для тестов.</param>
+/// <param name="output">Средство вывода для логирования результатов тестов.</param>
 public class AutoServiceTests(AutoServiceFixture fixture, ITestOutputHelper output)
     : IClassFixture<AutoServiceFixture>
 {
     /// <summary>
-    /// Тест 1: механики по виду работ
+    /// Тест 1: механики по виду работ.
     /// </summary>
     [Fact]
     public void GetMechanicsByWorkCategory()
@@ -36,7 +38,7 @@ public class AutoServiceTests(AutoServiceFixture fixture, ITestOutputHelper outp
     }
 
     /// <summary>
-    /// Тест 2: клиенты указанного механика, упорядоченные по ФИО
+    /// Тест 2: клиенты указанного механика, упорядоченные по ФИО.
     /// </summary>
     [Fact]
     public void GetClientsByMechanic()
@@ -63,7 +65,7 @@ public class AutoServiceTests(AutoServiceFixture fixture, ITestOutputHelper outp
     }
 
     /// <summary>
-    /// Тест 3: кол-во клиентов с повторным обращением за последний месяц
+    /// Тест 3: кол-во клиентов с повторным обращением за последний месяц.
     /// </summary>
     [Fact]
     public void GetRepeatClientsLastMonth()
@@ -87,7 +89,7 @@ public class AutoServiceTests(AutoServiceFixture fixture, ITestOutputHelper outp
     }
 
     /// <summary>
-    /// Тест 4: суммарная стоимость работ для выбранного заказа
+    /// Тест 4: суммарная стоимость работ для выбранного заказа.
     /// </summary>
     [Fact]
     public void GetOrderTotalCost()
@@ -109,7 +111,7 @@ public class AutoServiceTests(AutoServiceFixture fixture, ITestOutputHelper outp
     }
 
     /// <summary>
-    /// Тест 5: топ 5 наиболее частых видов работ
+    /// Тест 5: топ 5 наиболее частых видов работ.
     /// </summary>
     [Fact]
     public void GetTop5Works()
